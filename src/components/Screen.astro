@@ -1,0 +1,102 @@
+---
+import { Image } from "astro:assets";
+import click from "../assets/screen/click.png";
+import drag from "../assets/screen/drag.png";
+import launch from "../assets/screen/launch.png";
+
+// What was typed to get each picture, in this order, in one Windows guest.
+const steps = [
+  {
+    step: "launch",
+    commands: ["vitro launch windows calc.exe"],
+    picture: launch,
+    alt: "A Windows 11 desktop with the Calculator open near its top left corner, showing 0.",
+  },
+  {
+    step: "drag",
+    commands: ["vitro drag windows 400 50 592 90"],
+    picture: drag,
+    alt: "The Calculator moved to the middle of the desktop, the pointer still on its title bar.",
+  },
+  {
+    step: "click",
+    commands: [
+      "vitro click windows 303 476",
+      "vitro click windows 658 476",
+      "vitro click windows 540 541",
+      "vitro click windows 658 670",
+    ],
+    picture: click,
+    alt: "The Calculator showing 7 × 6 = 42.",
+  },
+];
+const shown = "click";
+---
+
+<div class="screen" data-step={shown}>
+  <div class="pictures">
+    {
+      steps.map(({ step, picture, alt }) => (
+        <Image
+          src={picture}
+          alt={alt}
+          data-for={step}
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 60rem) 52rem, 94vw"
+          loading="eager"
+        />
+      ))
+    }
+  </div>
+  <div class="how">
+    <ol class="steps">
+      {
+        steps.map(({ step, commands }) => (
+          <li>
+            <button type="button" data-go={step} aria-pressed={step === shown ? "true" : "false"}>
+              {commands.map((command) => <span class="typed">{command}</span>)}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <p>
+      After each, <code>vitro screenshot windows</code> saved the picture shown here. Positions are
+      pixels of that picture, so what you see is what you point at.
+    </p>
+  </div>
+</div>
+
+<style is:global>
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 1.5rem 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .pictures {
+    display: grid;
+    border: 1.5px solid var(--ink);
+  }
+  .pictures img {
+    grid-area: 1 / 1;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .screen[data-step="launch"] img:not([data-for="launch"]),
+  .screen[data-step="drag"] img:not([data-for="drag"]),
+  .screen[data-step="click"] img:not([data-for="click"]) {
+    visibility: hidden;
+  }
+  .how p {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--quiet);
+  }
+  @media (max-width: 60rem) {
+    .screen {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

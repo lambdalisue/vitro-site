@@ -1,0 +1,8 @@
+.astro/
+dist/
+node_modules/
+.DS_Store
+# The checkout of vitro the workflow makes.
+/.vitro/
+# Written from the documents of vitro by documents.mjs.
+/src/content/docs/docs/

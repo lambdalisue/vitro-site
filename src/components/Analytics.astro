@@ -1,0 +1,19 @@
+---
+// The Google Tag Manager container that the sites under lambdalisue.com share.
+// Nothing is loaded while it is empty, nor from the dev server: writing the site
+// is not visiting it.
+const container: string = "GTM-5K4BML99";
+---
+
+{
+  import.meta.env.PROD && container && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${container}`} />
+      <script is:inline>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+      </script>
+    </>
+  )
+}

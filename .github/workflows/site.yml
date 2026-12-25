@@ -1,0 +1,65 @@
+name: Site
+
+# The documentation comes from the latest release of lambdalisue/vitro. A
+# release there does not start anything here, so the site is built again every
+# day to pick one up; start it by hand to have one at once.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      VITRO_SOURCE: ${{ github.workspace }}/.vitro
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Find the latest release of vitro
+        run: echo "VITRO_RELEASE=$(gh release view --repo lambdalisue/vitro --json tagName --jq .tagName)" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check out its documents
+        uses: actions/checkout@v7
+        with:
+          repository: lambdalisue/vitro
+          ref: ${{ env.VITRO_RELEASE }}
+          path: .vitro
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ci
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

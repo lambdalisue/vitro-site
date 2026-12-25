@@ -1,0 +1,25 @@
+@import "@fontsource/dm-serif-display/400-italic.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* One ink on one paper, as in the logo; the dark theme swaps the two. */
+:root {
+  --ink: #22305e;
+  --paper: #ffffff;
+  --quiet: #5a6488;
+  --wash: #edf0fa;
+  --rule: #b9c1dc;
+
+  --font-title: "DM Serif Display", "Bodoni 72", Didot, serif;
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  --ink: #d7deff;
+  --paper: #131b38;
+  --quiet: #9aa5d6;
+  --wash: #1d2749;
+  --rule: #46548a;
+}

@@ -1,0 +1,50 @@
+---
+interface Props {
+  command: string;
+}
+const { command } = Astro.props;
+---
+
+<div class="command">
+  <code>{command}</code>
+  <button type="button" data-copy={command}>Copy</button>
+</div>
+
+<style>
+  .command {
+    display: flex;
+    max-width: 100%;
+    border: 1.5px solid var(--ink);
+  }
+  code {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+  }
+  button {
+    flex: none;
+    width: 6.25rem;
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 0.9375rem/1 var(--font-sans);
+    cursor: pointer;
+  }
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
+    button.addEventListener("click", async () => {
+      button.textContent = await navigator.clipboard.writeText(button.dataset.copy ?? "").then(
+        () => "Copied",
+        () => "Not copied",
+      );
+      setTimeout(() => (button.textContent = "Copy"), 1600);
+    });
+</script>

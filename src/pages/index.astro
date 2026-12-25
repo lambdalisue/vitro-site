@@ -1,0 +1,227 @@
+---
+import { getEntry, render } from "astro:content";
+import "../styles/base.css";
+import "../styles/landing.css";
+import dark from "../assets/logo-dark.svg?url";
+import light from "../assets/logo-light.svg?url";
+import Analytics from "../components/Analytics.astro";
+import Bench from "../components/Bench.astro";
+import Command from "../components/Command.astro";
+import Screen from "../components/Screen.astro";
+
+const title = "vitro: disposable development VMs driven from a CLI";
+const description =
+  "Build a golden image of Windows or macOS once, then start throwaway VMs from it in seconds, run commands in them, and destroy them.";
+const url = new URL("/", Astro.site);
+const image = new URL("/social.png", Astro.site);
+const repository = "https://github.com/lambdalisue/vitro";
+// The release the documentation was taken from, which only the deployment knows.
+const release = process.env.VITRO_RELEASE;
+
+const parts = [
+  { code: "vitro run", text: "Starts a fresh VM from the golden image." },
+  { code: "--rm", text: "Destroys it afterwards, whether the command passed, failed or was interrupted." },
+  { code: "--sync .", text: "Sends this directory in first. What .gitignore leaves out stays behind." },
+  { code: "windows", text: "The image to start, by the name you gave it." },
+  { code: "-- cargo test", text: "Runs in the guest. Its exit code becomes vitro's own." },
+];
+
+const state = await getEntry("docs", "docs/what-has-been-run");
+if (!state) throw new Error("The page on what has been run is missing");
+const { Content: State } = await render(state);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A flask filling a smaller one, beside the words: The machine you ruin is not the one you work on." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // The theme chosen in the documentation holds here too.
+      const kept = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const draw = () =>
+        (document.documentElement.dataset.theme = kept || (system.matches ? "dark" : "light"));
+      draw();
+      system.addEventListener("change", draw);
+    </script>
+    <Analytics />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="home" href="/" aria-label="vitro">
+        <img class="on-light" src={light} alt="" width="152" height="52" />
+        <img class="on-dark" src={dark} alt="" width="152" height="52" />
+      </a>
+      <nav aria-label="Main">
+        <a href="/docs/introduction/">Docs</a>
+        <a href="#install">Install</a>
+        <a href={repository}>GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div>
+          <h1>The machine you ruin is not the one you work on.</h1>
+          <p class="lead">
+            vitro builds a golden image of Windows or macOS once. From then on a throwaway VM is
+            seconds away: run your command in it, look at its screen, and destroy it.
+          </p>
+          <Command command="brew install lambdalisue/vitro/vitro" />
+          <p class="note">
+            {release && <><a href={`${repository}/releases/tag/${release}`}>{release}</a>, open source under MIT. </>}
+            Exercised end to end on Apple silicon Macs;
+            <a href="#state">other hosts have yet to start a VM</a>.
+          </p>
+        </div>
+        <Bench />
+      </section>
+
+      <section class="sight">
+        <h2>See its screen, and use it</h2>
+        <p>
+          Some things only a screen can tell: whether the window opened, how it looks, what happens
+          when you press the button. vitro takes the picture, clicks, drags, scrolls and types, from
+          the same command line, on Windows and macOS guests alike. Nothing is installed in the guest
+          for it.
+        </p>
+        <Screen />
+      </section>
+
+      <section class="line">
+        <h2>A fresh machine in one line</h2>
+        <dl>
+          {parts.map(({ code, text }) => <div><dt><code>{code}</code></dt><dd>{text}</dd></div>)}
+        </dl>
+        <p><a href="/docs/running-a-command/">Running a command in a guest</a></p>
+      </section>
+
+      <section class="uses">
+        <h2>“Does this actually work on that operating system?”</h2>
+        <div>
+          <h3>Settle what only that system can answer</h3>
+          <p>No second machine, no hypervisor licence, and nobody clicking through an installer.</p>
+          <h3>Do what you would not do to your own machine</h3>
+          <p>
+            Turn on developer mode, install gigabytes of build tools, rewrite ACLs under
+            <code>Program Files</code>. None of it touches the host.
+          </p>
+          <h3>Build what the host cannot build</h3>
+          <p>A Windows ARM64 binary, compiled and run and looked at, from a Mac.</p>
+          <p class="note">
+            If a Linux guest is all you need, use something else. Docker, Lima and multipass are
+            faster, lighter and far better worn.
+          </p>
+        </div>
+      </section>
+
+      <section class="project">
+        <div>
+          <h2>Say once how a project is tested</h2>
+          <p>
+            Keep a <code>vitro.toml</code> in the repository. <code>vitro test</code> gives each
+            image a fresh VM, sends the project in, runs the command, and ends with a verdict per
+            image.
+          </p>
+          <p><a href="/docs/testing-a-project/">Testing a project</a></p>
+        </div>
+        <div class="sheets">
+          <pre tabindex="0"><code>{`images  = ["windows", "macos"]
+command = ["cargo", "test"]
+
+[env]
+RUST_BACKTRACE = "1"`}</code></pre>
+          <pre tabindex="0"><code>{`$ vitro test
+windows  passed
+macos    failed (exit code 101)`}</code></pre>
+        </div>
+      </section>
+
+      <section class="agent">
+        <div class="agent-in">
+          <h2>Nobody has to sit at the guest</h2>
+          <div>
+            <p>
+              Windows installs itself, unattended, in sixteen minutes on the Mac it was timed on. After that a
+              script or a coding agent drives it: run commands, leave a long
+              build going and come back to it, and look at the screen to see what happened.
+            </p>
+            <p>A plugin teaches Claude Code to use it, and to destroy what it started.</p>
+            <Command command="/plugin install vitro --marketplace lambdalisue/vitro" />
+            <p>
+              <a href="/docs/commands/">Every command</a>
+              <a href="/docs/claude-code/">Driving it from Claude Code</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="state" id="state">
+        <h2>What has actually been run</h2>
+        <div><State /></div>
+      </section>
+
+      <section class="install" id="install">
+        <div>
+          <h2>Install vitro</h2>
+          <p>
+            Then run <code>vitro setup</code>. It makes the SSH key, asks which guest you want first
+            and writes a configuration for your machine.
+          </p>
+          <p>
+            Windows needs an installer ISO that only Microsoft may hand out; vitro says where to get
+            it. macOS guests go through <a href="https://github.com/trycua/cua">lume</a> and need no
+            file.
+          </p>
+          <p><a href="/docs/getting-started/">Getting started</a></p>
+        </div>
+        <div class="ways">
+          <h3>Homebrew, with QEMU</h3>
+          <Command command="brew install lambdalisue/vitro/vitro" />
+          <h3>Nix, with QEMU from wherever you get it</h3>
+          <Command command={`nix profile install github:lambdalisue/vitro${release ? `/${release}` : ""}`} />
+          <h3>crates.io, with QEMU installed separately</h3>
+          <Command command="cargo install vitro" />
+        </div>
+      </section>
+    </main>
+
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-go]"))
+        button.addEventListener("click", () => {
+          const figure = button.closest<HTMLElement>("[data-step]")!;
+          figure.dataset.step = button.dataset.go;
+          figure.classList.add("moved");
+          for (const other of figure.querySelectorAll("[data-go]"))
+            other.setAttribute("aria-pressed", String(other === button));
+        });
+    </script>
+
+    <footer>
+      <p><i lang="la">In vitro</i>: in glass.</p>
+      <nav aria-label="Footer">
+        <a href="/docs/introduction/">Docs</a>
+        <a href="/docs/concept/">Concept</a>
+        <a href={`${repository}/releases`}>Releases</a>
+        <a href={`${repository}/issues`}>Issues</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

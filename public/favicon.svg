@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    path { stroke: #22305e; fill: none }
+    .liquid { fill: #22305e; stroke: none }
+    @media (prefers-color-scheme: dark) {
+      path { stroke: #d7deff }
+      .liquid { fill: #d7deff }
+    }
+  </style>
+  <path class="liquid" d="M17 40 Q32 44 47 40 L53 53 Q55 58 50 58 L14 58 Q9 58 11 53 Z"/>
+  <path stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M21 6 H43 M25 6 V23 L10.500 53 Q8 59 14 59 H50 Q56 59 53.500 53 L39 23 V6"/>
+</svg>
