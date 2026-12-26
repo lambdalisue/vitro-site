@@ -83,7 +83,7 @@ const { Content: State } = await render(state);
             vitro builds a golden image of Windows or macOS once. From then on a throwaway VM is
             seconds away: run your command in it, look at its screen, and destroy it.
           </p>
-          <Command command="brew install lambdalisue/vitro/vitro" />
+          <Command command="brew install lambdalisue/tap/vitro" />
           <p class="note">
             {release && <><a href={`${repository}/releases/tag/${release}`}>{release}</a>, open source under MIT. </>}
             Exercised end to end on Apple silicon Macs;
@@ -193,7 +193,7 @@ macos    failed (exit code 101)`}</code></pre>
         </div>
         <div class="ways">
           <h3>Homebrew, with QEMU</h3>
-          <Command command="brew install lambdalisue/vitro/vitro" />
+          <Command command="brew install lambdalisue/tap/vitro" />
           <h3>Nix, with QEMU from wherever you get it</h3>
           <Command command={`nix profile install github:lambdalisue/vitro${release ? `/${release}` : ""}`} />
           <h3>crates.io, with QEMU installed separately</h3>
